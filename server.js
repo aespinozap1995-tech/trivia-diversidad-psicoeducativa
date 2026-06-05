@@ -31,7 +31,7 @@ const FILE_QUESTIONS = loadFileQuestions();
 const sessions = new Map();
 
 function hasSupabase() {
-  return Boolean(SUPABASE_URL && SUPABASE_KEY);
+  return Boolean(SUPABASE_URL && SUPABASE_KEY && /^https?:\/\//.test(SUPABASE_URL));
 }
 
 function requireAdmin(req, res, next) {
@@ -137,7 +137,8 @@ app.get('/api/questions', async (_req, res) => {
   try {
     res.json(await getQuestions());
   } catch (error) {
-    res.status(500).json({ error: error.message, fallback: FILE_QUESTIONS });
+    console.warn(`No se pudo leer Supabase. Usando preguntas.json: ${error.message}`);
+    res.json(FILE_QUESTIONS);
   }
 });
 

@@ -193,4 +193,5 @@ socket.on('connect_error', () => {
 socket.on('game:question', renderQuestion);
 socket.on('game:reveal', renderReveal);
 socket.on('game:finished', renderFinal);
+socket.on('game:paused', () => show(els.waiting));
 socket.on('game:lobby', () => show(els.waiting));

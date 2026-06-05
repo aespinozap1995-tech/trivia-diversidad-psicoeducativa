@@ -24,7 +24,6 @@ app.get('/health', (_req, res) => res.json({ ok: true, sessions: sessions.size, 
 
 const MAX_QUESTIONS_PER_BANK = 300;
 const QUESTION_START_DELAY_MS = 4000;
-const REVEAL_DELAY_MS = 6000;
 const SESSION_TTL_MS = 2 * 60 * 60 * 1000;
 const FINISHED_SESSION_TTL_MS = 15 * 60 * 1000;
 const FILE_QUESTIONS = loadFileQuestions();
@@ -226,7 +225,7 @@ function questionPayload(session, includeAnswer = false) {
     startsAt: session.startsAt,
     endsAt: session.endsAt
   };
-  if (includeAnswer && session.status !== 'question') payload.ans = question.ans;
+  if (includeAnswer && (session.status === 'reveal' || session.status === 'finished')) payload.ans = question.ans;
   return payload;
 }
 
@@ -273,10 +272,11 @@ async function createSession(cfg) {
     questions: [],
     idx: 0,
     answers: new Map(),
+    scoredRounds: new Set(),
     startsAt: null,
     endsAt: null,
-    timer: null,
-    autoTimer: null
+    remainingMs: null,
+    timer: null
   };
   sessions.set(code, session);
   return session;
@@ -288,10 +288,10 @@ function touchSession(session) {
 
 function startSession(session) {
   clearTimeout(session.timer);
-  clearTimeout(session.autoTimer);
   touchSession(session);
   session.questions = shuffle(session.questionBank).slice(0, session.cfg.count);
   session.idx = 0;
+  session.scoredRounds = new Set();
   for (const player of session.players.values()) {
     player.score = 0;
     player.answered = 0;
@@ -303,6 +303,7 @@ function startRound(session) {
   session.status = 'question';
   touchSession(session);
   session.answers = new Map();
+  session.remainingMs = null;
   session.startsAt = Date.now() + QUESTION_START_DELAY_MS;
   session.endsAt = session.startsAt + session.cfg.time * 1000;
   emitPlayers(session, 'game:question', questionPayload(session));
@@ -316,11 +317,16 @@ function endRound(session) {
   const question = session.questions[session.idx];
   session.status = 'reveal';
   touchSession(session);
-  for (const [playerId, answer] of session.answers.entries()) {
-    const player = session.players.get(playerId);
-    if (!player) continue;
-    player.answered++;
-    if (answer.choice === question.ans) player.score++;
+  clearTimeout(session.timer);
+  session.remainingMs = null;
+  if (!session.scoredRounds.has(session.idx)) {
+    for (const [playerId, answer] of session.answers.entries()) {
+      const player = session.players.get(playerId);
+      if (!player) continue;
+      player.answered++;
+      if (answer.choice === question.ans) player.score++;
+    }
+    session.scoredRounds.add(session.idx);
   }
   const result = {
     idx: session.idx,
@@ -332,19 +338,61 @@ function endRound(session) {
   };
   emitPlayers(session, 'game:reveal', result);
   emitHost(session);
-  clearTimeout(session.autoTimer);
-  session.autoTimer = setTimeout(() => {
-    session.idx++;
-    if (session.idx >= session.questions.length) finishSession(session);
-    else startRound(session);
-  }, REVEAL_DELAY_MS);
+}
+
+function pauseRound(session) {
+  if (session.status !== 'question') return;
+  const now = Date.now();
+  session.status = 'paused';
+  session.remainingMs = Math.max(0, session.endsAt - now);
+  session.startsAt = now;
+  session.endsAt = now + session.remainingMs;
+  touchSession(session);
+  clearTimeout(session.timer);
+  emitPlayers(session, 'game:paused', { idx: session.idx });
+  emitHost(session);
+}
+
+function resumeRound(session) {
+  if (session.status !== 'paused') return;
+  const remainingMs = Math.max(0, Number(session.remainingMs) || session.cfg.time * 1000);
+  session.status = 'question';
+  session.remainingMs = null;
+  session.startsAt = Date.now();
+  session.endsAt = session.startsAt + remainingMs;
+  touchSession(session);
+  emitPlayers(session, 'game:question', questionPayload(session));
+  emitHost(session);
+  clearTimeout(session.timer);
+  session.timer = setTimeout(() => endRound(session), remainingMs + 250);
+}
+
+function goToRound(session, nextIdx) {
+  if (!session.questions.length) return;
+  clearTimeout(session.timer);
+  session.idx = Math.max(0, Math.min(nextIdx, session.questions.length - 1));
+  startRound(session);
+}
+
+function nextRound(session) {
+  if (!session.questions.length) return;
+  clearTimeout(session.timer);
+  if (session.idx + 1 >= session.questions.length) finishSession(session);
+  else goToRound(session, session.idx + 1);
+}
+
+function previousRound(session) {
+  if (!session.questions.length || session.idx <= 0) return;
+  goToRound(session, session.idx - 1);
 }
 
 function finishSession(session) {
   session.status = 'finished';
   touchSession(session);
+  clearTimeout(session.timer);
   session.startsAt = null;
   session.endsAt = null;
+  session.remainingMs = null;
   const final = { leaderboard: leaderboard(session), total: session.questions.length };
   emitPlayers(session, 'game:finished', final);
   emitHost(session);
@@ -378,20 +426,52 @@ io.on('connection', (socket) => {
     const session = getSession(code);
     if (!session) return;
     clearTimeout(session.timer);
-    clearTimeout(session.autoTimer);
     session.status = 'lobby';
     touchSession(session);
     session.questions = [];
     session.idx = 0;
     session.answers = new Map();
+    session.scoredRounds = new Set();
     session.startsAt = null;
     session.endsAt = null;
+    session.remainingMs = null;
     for (const player of session.players.values()) {
       player.score = 0;
       player.answered = 0;
     }
     emitPlayers(session, 'game:lobby', { code: session.code });
     emitHost(session);
+  });
+
+  socket.on('host:pause', (code) => {
+    const session = getSession(code);
+    if (!session) return;
+    pauseRound(session);
+  });
+
+  socket.on('host:resume', (code) => {
+    const session = getSession(code);
+    if (!session) return;
+    resumeRound(session);
+  });
+
+  socket.on('host:reveal', (code) => {
+    const session = getSession(code);
+    if (!session) return;
+    if (session.status === 'paused') resumeRound(session);
+    endRound(session);
+  });
+
+  socket.on('host:next', (code) => {
+    const session = getSession(code);
+    if (!session) return;
+    nextRound(session);
+  });
+
+  socket.on('host:previous', (code) => {
+    const session = getSession(code);
+    if (!session) return;
+    previousRound(session);
   });
 
   socket.on('player:join', ({ code, playerId, name }, cb) => {
@@ -446,7 +526,6 @@ setInterval(() => {
     const ttl = session.status === 'finished' ? FINISHED_SESSION_TTL_MS : SESSION_TTL_MS;
     if (now - session.updatedAt > ttl) {
       clearTimeout(session.timer);
-      clearTimeout(session.autoTimer);
       sessions.delete(code);
     }
   }

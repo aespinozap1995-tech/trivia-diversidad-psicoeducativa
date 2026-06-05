@@ -31,10 +31,16 @@ const els = {
   resetQuestionsBtn: document.getElementById('resetQuestionsBtn'),
   questionList: document.getElementById('questionList'),
   createBtn: document.getElementById('createBtn'),
+  resumeRoomBtn: document.getElementById('resumeRoomBtn'),
   startBtn: document.getElementById('startBtn'),
   homeBtn: document.getElementById('homeBtn'),
   resetBtn: document.getElementById('resetBtn'),
   againBtn: document.getElementById('againBtn'),
+  previousQuestionBtn: document.getElementById('previousQuestionBtn'),
+  pauseBtn: document.getElementById('pauseBtn'),
+  resumeBtn: document.getElementById('resumeBtn'),
+  revealBtn: document.getElementById('revealBtn'),
+  nextQuestionBtn: document.getElementById('nextQuestionBtn'),
   qrImage: document.getElementById('qrImage'),
   joinUrl: document.getElementById('joinUrl'),
   playerCount: document.getElementById('playerCount'),
@@ -95,6 +101,7 @@ function renderQuestionEditor() {
     </div>
   `).join('');
   updateSliders();
+  updateResumeButton();
 }
 
 function clearQuestionForm() {
@@ -180,12 +187,17 @@ function renderLeaderboard(target, players) {
 
 function renderOptions(question, state) {
   els.hostOptions.innerHTML = question.opts.map((opt, index) => {
-    const isCorrect = state.status !== 'question' && question.ans === index;
+    const isCorrect = state.status === 'reveal' && question.ans === index;
     return `<div class="answer ${isCorrect ? 'correct' : ''}">
       <span class="letter">${letters[index]}</span>
       <span>${escapeHtml(opt)}</span>
     </div>`;
   }).join('');
+}
+
+function updateResumeButton() {
+  const savedRoom = localStorage.getItem('diversidadTriviaRoom');
+  els.resumeRoomBtn.hidden = !savedRoom;
 }
 
 function renderBars(state) {
@@ -206,6 +218,7 @@ function renderState(state) {
   latestState = state;
   roomCode = state.code;
   localStorage.setItem('diversidadTriviaRoom', roomCode);
+  updateResumeButton();
   els.resetBtn.hidden = false;
   els.qrImage.src = state.qr;
   els.joinUrl.textContent = state.url;
@@ -219,15 +232,38 @@ function renderState(state) {
     renderLeaderboard(els.finalLeaderboard, state.leaderboard);
     show(els.finished);
   }
-  if ((state.status === 'question' || state.status === 'reveal') && state.current) {
+  if ((state.status === 'question' || state.status === 'paused' || state.status === 'reveal') && state.current) {
     show(els.game);
     els.roundLabel.textContent = `Pregunta ${state.idx + 1} / ${state.total}`;
     els.progressFill.style.width = `${Math.round((state.idx / state.total) * 100)}%`;
     els.category.textContent = `${state.current.unit} - ${state.current.cat}`;
     els.questionText.textContent = state.current.q;
     renderOptions(state.current, state);
-    startTick(state.current.startsAt, state.current.endsAt, state.cfg.time);
+    renderGameControls(state);
+    if (state.status === 'paused') {
+      clearInterval(tick);
+      els.timer.textContent = 'II';
+      els.timer.classList.remove('urgent');
+      els.roundLabel.textContent = `Pausada - Pregunta ${state.idx + 1} / ${state.total}`;
+    } else if (state.status === 'reveal') {
+      clearInterval(tick);
+      els.timer.textContent = 'OK';
+      els.timer.classList.remove('urgent');
+      els.progressFill.style.width = `${Math.round(((state.idx + 1) / state.total) * 100)}%`;
+    } else {
+      startTick(state.current.startsAt, state.current.endsAt, state.cfg.time);
+    }
   }
+}
+
+function renderGameControls(state) {
+  const canNavigate = state.status === 'question' || state.status === 'paused' || state.status === 'reveal';
+  els.previousQuestionBtn.disabled = !canNavigate || state.idx <= 0;
+  els.nextQuestionBtn.disabled = !canNavigate;
+  els.pauseBtn.hidden = state.status !== 'question';
+  els.resumeBtn.hidden = state.status !== 'paused';
+  els.revealBtn.disabled = state.status !== 'question' && state.status !== 'paused';
+  els.nextQuestionBtn.textContent = state.idx + 1 >= state.total ? 'Finalizar' : 'Siguiente';
 }
 
 function startTick(startsAt, endsAt, total) {
@@ -278,8 +314,21 @@ els.createBtn.addEventListener('click', () => {
   });
 });
 els.startBtn.addEventListener('click', () => socket.emit('host:start', roomCode));
+els.resumeRoomBtn.addEventListener('click', () => {
+  const savedRoom = localStorage.getItem('diversidadTriviaRoom');
+  if (!savedRoom) return;
+  socket.emit('host:watch', savedRoom, (res) => {
+    if (res?.error) {
+      localStorage.removeItem('diversidadTriviaRoom');
+      updateResumeButton();
+      alert('La sala anterior ya no esta disponible.');
+      return;
+    }
+    renderState(res);
+  });
+});
 els.homeBtn.addEventListener('click', () => {
-  if (latestState?.status === 'question' && !confirm('Hay una trivia en curso. Volver al inicio no detiene la sala actual. Continuar?')) return;
+  if ((latestState?.status === 'question' || latestState?.status === 'paused') && !confirm('Hay una trivia en curso. Volver al inicio no detiene la sala actual. Continuar?')) return;
   show(els.setup);
   renderQuestionEditor();
 });
@@ -287,6 +336,11 @@ els.resetBtn.addEventListener('click', () => {
   if (confirm('Reiniciar sala y puntajes?')) socket.emit('host:reset', roomCode);
 });
 els.againBtn.addEventListener('click', () => socket.emit('host:reset', roomCode));
+els.previousQuestionBtn.addEventListener('click', () => socket.emit('host:previous', roomCode));
+els.pauseBtn.addEventListener('click', () => socket.emit('host:pause', roomCode));
+els.resumeBtn.addEventListener('click', () => socket.emit('host:resume', roomCode));
+els.revealBtn.addEventListener('click', () => socket.emit('host:reveal', roomCode));
+els.nextQuestionBtn.addEventListener('click', () => socket.emit('host:next', roomCode));
 
 socket.on('host:state', renderState);
 
@@ -340,12 +394,7 @@ els.questionList.addEventListener('click', async (event) => {
   }
 });
 
-loadQuestions().then(clearQuestionForm);
-
-const savedRoom = localStorage.getItem('diversidadTriviaRoom');
-if (savedRoom) {
-  socket.emit('host:watch', savedRoom, (res) => {
-    if (res?.error) localStorage.removeItem('diversidadTriviaRoom');
-    else renderState(res);
-  });
-}
+loadQuestions().then(() => {
+  clearQuestionForm();
+  updateResumeButton();
+});

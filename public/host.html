@@ -42,6 +42,7 @@
         <label>Cantidad de preguntas <strong id="countValue">8</strong></label>
         <input id="countInput" type="range" min="1" max="12" value="8">
         <button id="createBtn" class="primary" disabled>Crear QR</button>
+        <button id="resumeRoomBtn" class="icon-btn" type="button" hidden>Retomar sala anterior</button>
       </div>
       <div class="question-manager">
         <div class="split-title">
@@ -113,6 +114,13 @@
         <p id="category" class="category">Unidad</p>
         <h2 id="questionText"></h2>
         <div id="hostOptions" class="answer-grid"></div>
+        <div class="game-controls">
+          <button id="previousQuestionBtn" class="icon-btn" type="button">Anterior</button>
+          <button id="pauseBtn" class="icon-btn" type="button">Pausar</button>
+          <button id="resumeBtn" class="icon-btn" type="button" hidden>Continuar</button>
+          <button id="revealBtn" class="icon-btn" type="button">Revelar</button>
+          <button id="nextQuestionBtn" class="primary" type="button">Siguiente</button>
+        </div>
       </div>
       <aside class="panel side">
         <div class="split-title">

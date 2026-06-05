@@ -520,6 +520,23 @@ input[type="range"]::-webkit-slider-thumb:hover {
 
 .answer-grid.mobile { grid-template-columns: 1fr; }
 
+.game-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-top: 20px;
+}
+
+.game-controls .primary,
+.game-controls .icon-btn {
+  min-height: 44px;
+}
+
+.game-controls .primary {
+  margin-left: auto;
+}
+
 /* Botones de respuestas dinamicos */
 .answer {
   display: grid;

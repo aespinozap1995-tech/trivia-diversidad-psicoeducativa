@@ -1,0 +1,162 @@
+[
+  {
+    "unit": "Unidad 1",
+    "cat": "Ruta docente-DECE",
+    "q": "Ante una senal de alarma persistente, cual es una accion docente adecuada antes de derivar?",
+    "opts": ["Emitir un diagnostico psicologico", "Registrar hechos observables y comunicar al tutor o DECE", "Sancionar para corregir la conducta", "Exponer el caso ante el grupo"],
+    "ans": 1,
+    "explanation": "El docente registra hechos observables y activa la comunicacion institucional sin diagnosticar."
+  },
+  {
+    "unit": "Unidad 1",
+    "cat": "Derivacion",
+    "q": "Que tipo de informacion debe priorizar una derivacion al DECE?",
+    "opts": ["Opiniones personales", "Hechos observables, frecuencia y acciones realizadas", "Rumores de otros estudiantes", "Etiquetas clinicas"],
+    "ans": 1,
+    "explanation": "La derivacion requiere informacion verificable, contextual y respetuosa."
+  },
+  {
+    "unit": "Unidad 1",
+    "cat": "Estrategias",
+    "q": "Para seleccionar una estrategia inclusiva, que conviene revisar primero?",
+    "opts": ["Solo la calificacion final", "Fortalezas, barreras y evidencias de aula", "La opinion de un solo companero", "El castigo que recibira"],
+    "ans": 1,
+    "explanation": "La estrategia debe responder a necesidades reales observadas en el aula."
+  },
+  {
+    "unit": "Unidad 1",
+    "cat": "Registro docente",
+    "q": "Cual redaccion es mas adecuada para un registro docente?",
+    "opts": ["Es problematico y no quiere aprender", "No copio la consigna en tres clases y pidio salir dos veces", "Tiene un trastorno seguro", "La familia no ayuda"],
+    "ans": 1,
+    "explanation": "El registro debe describir conductas observables, no juicios ni diagnosticos."
+  },
+  {
+    "unit": "Unidad 1",
+    "cat": "Acompanamiento",
+    "q": "Que debe evitarse al acompanar una situacion sensible?",
+    "opts": ["Cuidar privacidad", "Registrar acuerdos", "Exponer detalles personales ante el curso", "Coordinar con instancias pertinentes"],
+    "ans": 2,
+    "explanation": "La confidencialidad y dignidad del estudiante son centrales."
+  },
+  {
+    "unit": "Unidad 2",
+    "cat": "Perfil de apoyos",
+    "q": "Un perfil de apoyos busca principalmente:",
+    "opts": ["Clasificar al estudiante de forma fija", "Traducir observaciones en apoyos concretos", "Reemplazar la planificacion docente", "Eliminar toda exigencia academica"],
+    "ans": 1,
+    "explanation": "El perfil organiza barreras, fortalezas y apoyos pertinentes."
+  },
+  {
+    "unit": "Unidad 2",
+    "cat": "Altas capacidades",
+    "q": "Que apoyo puede favorecer a un estudiante con altas capacidades?",
+    "opts": ["Mas ejercicios repetitivos", "Retos por niveles y opciones de profundizacion", "Aislarlo del grupo", "Eliminar trabajo colaborativo"],
+    "ans": 1,
+    "explanation": "La profundizacion y los retos graduados permiten sostener interes y desarrollo."
+  },
+  {
+    "unit": "Unidad 2",
+    "cat": "Diversidad intelectual",
+    "q": "Que ajuste metodologico puede reducir una barrera de comprension?",
+    "opts": ["Aumentar la velocidad de explicacion", "Dar instrucciones por pasos con apoyo visual", "Retirar todos los apoyos", "Evaluar solo con texto extenso"],
+    "ans": 1,
+    "explanation": "Las instrucciones graduadas y visuales facilitan acceso sin bajar el objetivo."
+  },
+  {
+    "unit": "Unidad 2",
+    "cat": "Seguimiento",
+    "q": "Como se valora si un apoyo esta funcionando?",
+    "opts": ["Por intuicion", "Con evidencia de participacion, producciones y avance", "Solo por asistencia", "Esperando al fin del periodo"],
+    "ans": 1,
+    "explanation": "El seguimiento usa evidencias concretas para ajustar decisiones."
+  },
+  {
+    "unit": "Unidad 2",
+    "cat": "Barreras",
+    "q": "Una barrera educativa puede estar en:",
+    "opts": ["Solo en el estudiante", "La tarea, el contexto, los materiales o la interaccion", "Unicamente en la familia", "Solo en el diagnostico"],
+    "ans": 1,
+    "explanation": "La mirada inclusiva analiza el entorno y las condiciones de participacion."
+  },
+  {
+    "unit": "Unidad 3",
+    "cat": "DUA",
+    "q": "El DUA propone planificar considerando:",
+    "opts": ["Una unica forma de ensenar", "Multiples formas de representacion, accion, expresion e implicacion", "Solo adaptaciones al final", "Evaluaciones iguales para todos sin apoyos"],
+    "ans": 1,
+    "explanation": "El DUA anticipa diversidad desde el diseno de la clase."
+  },
+  {
+    "unit": "Unidad 3",
+    "cat": "Planificacion",
+    "q": "Que ejemplo corresponde a multiples formas de expresion?",
+    "opts": ["Exigir solo prueba escrita", "Permitir infografia, audio o exposicion para demostrar el mismo criterio", "Quitar el objetivo", "Dar la respuesta correcta"],
+    "ans": 1,
+    "explanation": "La evidencia puede variar sin perder el criterio de logro."
+  },
+  {
+    "unit": "Unidad 3",
+    "cat": "Evaluacion inclusiva",
+    "q": "Una evaluacion inclusiva debe cuidar que:",
+    "opts": ["La consigna sea extensa", "Los criterios sean claros y conocidos antes de la actividad", "Solo cuente el resultado final", "No exista retroalimentacion"],
+    "ans": 1,
+    "explanation": "Los criterios claros permiten orientar la tarea y reducir ambiguedades."
+  },
+  {
+    "unit": "Unidad 3",
+    "cat": "Ajustes razonables",
+    "q": "Un apoyo permitido en evaluacion es adecuado cuando:",
+    "opts": ["Elimina el criterio de logro", "Reduce barreras de acceso sin cambiar lo esencial", "Da ventaja injustificada", "Evita toda evidencia"],
+    "ans": 1,
+    "explanation": "El ajuste facilita demostrar aprendizaje sin renunciar al objetivo."
+  },
+  {
+    "unit": "Unidad 3",
+    "cat": "Retroalimentacion",
+    "q": "Que retroalimentacion es mas formativa?",
+    "opts": ["Mal trabajo", "Identificas el ejemplo; falta explicar por que demuestra la idea", "Solo una nota numerica", "Repite todo"],
+    "ans": 1,
+    "explanation": "La retroalimentacion especifica orienta el siguiente paso."
+  },
+  {
+    "unit": "Unidad 4",
+    "cat": "Observacion socioemocional",
+    "q": "Que debe registrar una ficha de observacion socioemocional?",
+    "opts": ["Etiquetas personales", "Conductas observables y contexto en que aparecen", "Rumores", "Diagnosticos sin evaluacion"],
+    "ans": 1,
+    "explanation": "La observacion docente se centra en evidencias visibles y contexto."
+  },
+  {
+    "unit": "Unidad 4",
+    "cat": "Contencion emocional",
+    "q": "Durante una crisis emocional en aula, que accion es pertinente?",
+    "opts": ["Gritar para controlar", "Usar voz calmada y reducir estimulos", "Obligar a explicar todo de inmediato", "Ridiculizar la reaccion"],
+    "ans": 1,
+    "explanation": "La contencion requiere presencia calmada, seguridad y dignidad."
+  },
+  {
+    "unit": "Unidad 4",
+    "cat": "Contencion emocional",
+    "q": "Que debe evitarse en una situacion de desborde emocional?",
+    "opts": ["Validar la emocion", "Invadir el espacio corporal sin aviso", "Ofrecer pausa", "Coordinar apoyo si persiste"],
+    "ans": 1,
+    "explanation": "Invadir o presionar puede aumentar el desborde."
+  },
+  {
+    "unit": "Unidad 4",
+    "cat": "Practicas restaurativas",
+    "q": "Una pregunta restaurativa busca:",
+    "opts": ["Culpar rapidamente", "Comprender hechos, afectaciones y reparacion", "Evitar dialogo", "Sustituir todo protocolo"],
+    "ans": 1,
+    "explanation": "El enfoque restaurativo promueve responsabilidad, empatia y reparacion."
+  },
+  {
+    "unit": "Unidad 4",
+    "cat": "Convivencia",
+    "q": "Cual pregunta favorece una reparacion concreta?",
+    "opts": ["Por que siempre haces eso?", "Que puedes hacer para reparar o mejorar la situacion?", "Quien tiene la culpa?", "Como te castigamos?"],
+    "ans": 1,
+    "explanation": "La reparacion se orienta a acciones concretas y verificables."
+  }
+]

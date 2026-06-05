@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: trivia-diversidad-psicoeducativa
+    env: node
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SUPABASE_QUESTIONS_TABLE
+        value: questions

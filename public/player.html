@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Participa en la trivia de didactica ante la diversidad desde tu celular.">
+  <title>Trivia Diversidad</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="player">
+  <main class="phone-shell">
+    <section id="join" class="panel">
+      <p class="eyebrow">Trivia en vivo</p>
+      <h1>Ingresa tu nombre</h1>
+      <input id="nameInput" class="name-input" maxlength="32" placeholder="Tu nombre">
+      <button id="joinBtn" class="primary">Entrar</button>
+      <p id="joinError" class="error"></p>
+    </section>
+
+    <section id="waiting" class="panel" hidden>
+      <p class="eyebrow">Sala conectada</p>
+      <h1>Espera la siguiente pregunta</h1>
+      <div class="radar-pulse"></div>
+      <p class="muted">Cuando la docente inicie, las respuestas apareceran aqui.</p>
+    </section>
+
+    <section id="question" class="panel" hidden>
+      <div class="round-meta">
+        <span id="playerRound">Pregunta</span>
+        <span id="playerTimer" class="timer">15</span>
+      </div>
+      <p id="playerCategory" class="category">Unidad</p>
+      <h1 id="playerQuestion"></h1>
+      <div id="playerOptions" class="answer-grid mobile"></div>
+      <p id="sentStatus" class="muted"></p>
+    </section>
+
+    <section id="reveal" class="panel" hidden>
+      <p class="eyebrow">Respuesta correcta</p>
+      <h1 id="correctText"></h1>
+      <p id="personalResult" class="result-line"></p>
+      <p id="answerExplanation" class="muted"></p>
+    </section>
+
+    <section id="final" class="panel" hidden>
+      <p class="eyebrow">Fin de la trivia</p>
+      <h1>Ranking final</h1>
+      <div id="playerFinal" class="leaderboard final"></div>
+    </section>
+  </main>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/player.js"></script>
+</body>
+</html>

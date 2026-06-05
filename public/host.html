@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Trivia en vivo sobre didactica ante la diversidad, con QR y participantes desde celular.">
+  <title>Trivia Diversidad - Docente</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="host">
+  <main class="shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Didactica ante la diversidad</p>
+        <h1>Trivia en vivo</h1>
+      </div>
+      <div class="top-actions">
+        <button id="homeBtn" class="icon-btn" title="Volver al inicio" hidden>Inicio</button>
+        <button id="resetBtn" class="icon-btn" title="Reiniciar sala" hidden>Reiniciar</button>
+      </div>
+    </header>
+
+    <section id="setup" class="panel setup-panel">
+      <div class="setup-copy">
+        <h2>Crear sala</h2>
+        <p>Seleccione la unidad, proyecte el QR y use la trivia como repaso formativo con estudiantes maestrantes.</p>
+      </div>
+      <div class="controls">
+        <label>Unidad de la trivia</label>
+        <select id="unitSelect" class="field compact">
+          <option value="all">Todas las unidades</option>
+          <option value="Unidad 1">Unidad 1</option>
+          <option value="Unidad 2">Unidad 2</option>
+          <option value="Unidad 3">Unidad 3</option>
+          <option value="Unidad 4">Unidad 4</option>
+        </select>
+        <label>Tiempo por pregunta <strong id="timeValue">15 s</strong></label>
+        <input id="timeInput" type="range" min="5" max="45" value="15">
+        <label>Cantidad de preguntas <strong id="countValue">8</strong></label>
+        <input id="countInput" type="range" min="1" max="12" value="8">
+        <button id="createBtn" class="primary" disabled>Crear QR</button>
+      </div>
+      <div class="question-manager">
+        <div class="split-title">
+          <div>
+            <p class="eyebrow">Banco editable</p>
+            <h2>Preguntas de la trivia</h2>
+          </div>
+          <span id="questionCountLabel" class="pill">0 preguntas</span>
+        </div>
+        <form id="questionForm" class="question-form">
+          <select id="questionUnitInput" class="field compact">
+            <option value="Unidad 1">Unidad 1</option>
+            <option value="Unidad 2">Unidad 2</option>
+            <option value="Unidad 3">Unidad 3</option>
+            <option value="Unidad 4">Unidad 4</option>
+          </select>
+          <input id="categoryInput" class="field" maxlength="80" placeholder="Categoria">
+          <textarea id="questionInput" class="field" maxlength="240" placeholder="Pregunta"></textarea>
+          <div class="option-fields">
+            <input class="field option-input" maxlength="140" placeholder="Opcion A">
+            <input class="field option-input" maxlength="140" placeholder="Opcion B">
+            <input class="field option-input" maxlength="140" placeholder="Opcion C">
+            <input class="field option-input" maxlength="140" placeholder="Opcion D">
+          </div>
+          <div class="form-actions">
+            <label class="answer-select-label">Correcta
+              <select id="answerSelect" class="field compact">
+                <option value="0">A</option>
+                <option value="1">B</option>
+                <option value="2">C</option>
+                <option value="3">D</option>
+              </select>
+            </label>
+            <button id="saveQuestionBtn" class="primary" type="submit">Guardar pregunta</button>
+            <button id="cancelEditBtn" class="icon-btn" type="button" hidden>Cancelar</button>
+            <button id="resetQuestionsBtn" class="icon-btn" type="button">Restaurar base</button>
+          </div>
+          <textarea id="explanationInput" class="field" maxlength="360" placeholder="Retroalimentacion breve que se mostrara al revelar la respuesta"></textarea>
+          <p id="questionFormStatus" class="form-status" aria-live="polite"></p>
+        </form>
+        <div id="questionList" class="question-list"></div>
+      </div>
+    </section>
+
+    <section id="lobby" class="lobby-grid" hidden>
+      <div class="panel qr-panel">
+        <p class="eyebrow">Escanear para entrar</p>
+        <img id="qrImage" class="qr" alt="Codigo QR para entrar a la trivia">
+        <p id="joinUrl" class="url"></p>
+        <p class="network-note">Los celulares solo necesitan conexion a internet. Si el QR no abre, comparta el enlace de texto.</p>
+        <button id="startBtn" class="primary">Iniciar trivia</button>
+      </div>
+      <div class="panel">
+        <div class="split-title">
+          <h2>Participantes</h2>
+          <span id="playerCount" class="pill">0 conectados</span>
+        </div>
+        <div id="playersList" class="people-list"></div>
+      </div>
+    </section>
+
+    <section id="game" class="game-layout" hidden>
+      <div class="panel stage">
+        <div class="round-meta">
+          <span id="roundLabel">Pregunta 1 / 8</span>
+          <span id="timer" class="timer">15</span>
+        </div>
+        <div class="progress"><span id="progressFill"></span></div>
+        <p id="category" class="category">Unidad</p>
+        <h2 id="questionText"></h2>
+        <div id="hostOptions" class="answer-grid"></div>
+      </div>
+      <aside class="panel side">
+        <div class="split-title">
+          <h2>Respuestas</h2>
+          <span id="answerCount" class="pill">0</span>
+        </div>
+        <div id="bars" class="bars"></div>
+        <h2 class="side-title">Ranking</h2>
+        <div id="leaderboard" class="leaderboard"></div>
+      </aside>
+    </section>
+
+    <section id="finished" class="panel final-panel" hidden>
+      <p class="eyebrow">Resultado final</p>
+      <h2>Ranking de participantes</h2>
+      <div id="finalLeaderboard" class="leaderboard final"></div>
+      <button id="againBtn" class="primary">Jugar otra ronda</button>
+    </section>
+  </main>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/host.js"></script>
+</body>
+</html>
